@@ -279,6 +279,8 @@ const dateIn=(iso,attrs)=>`<input class="f dt" inputmode="numeric" maxlength="10
 function dval(e){if(!e.classList.contains('dt'))return e.value;const v=idIso(e.value);if(!v){toast('Tanggal tidak valid. Gunakan format dd/mm/yyyy, mis. 24/11/2026');render();return null}return v}
 const inY=x=>String(x.tgl||'').startsWith(String(ui.th));
 const YP=()=>S.pbk.filter(inY),YD=()=>S.dl.filter(inY),YT=()=>S.tt.filter(inY);
+const tglBayar=t=>{const p=t.pbkId&&S.pbk.find(x=>x.id===t.pbkId);return p&&p.tgl?p.tgl:t.tgl};
+const YDb=()=>S.dl.filter(t=>String(tglBayar(t)||'').startsWith(String(ui.th)));
 const newTgl=()=>{const d=today();return d.startsWith(String(ui.th))?d:ui.th+'-01-02'};
 const nomorDef=b=>String(S.settings.nomorPola||'').replace(/\d{4}\s*$/,String(b.tgl||today()).slice(0,4));
 function tahunList(){const s=new Set([+today().slice(0,4),+today().slice(0,4)+1,+ui.th]);for(const k of['pbk','dl','tt'])for(const x of S[k])if(x.tgl)s.add(+x.tgl.slice(0,4));return[...s].sort()}
@@ -300,7 +302,7 @@ function vRingkas(){
   if(!S.pbk.length&&!S.master.length&&!S.tt.length)return`<div class="card empty"><h2 style="margin-bottom:8px;color:var(--ink)">Belum ada data</h2><p>Impor file <b>Data_Awal_PBK_2026.json</b> (berisi data penerima, PBK Februari–November, dan tarik tunai dari Excel Anda) atau mulai dari kosong.</p><div class="btns" style="justify-content:center;margin-top:14px"><label class="btn pri">Impor data awal (.json)<input type="file" accept=".json,application/json" id="impFile" hidden></label><button class="btn" data-go="pbk">Mulai dari kosong</button></div></div>`;
   const M=Array.from({length:12},(_,i)=>({b:i+1,n:0,s:sumRows([]),dl:0,tt:0}));
   for(const b of YP()){const m=M[mon(b.tgl)-1];if(!m)continue;m.n++;const s=sumRows(allRows(b));for(const k in s)m.s[k]+=s[k]}
-  for(const t of YD()){const m=M[mon(t.tgl)-1];if(m)m.dl+=t.items.reduce((a,i)=>a+(+i.harga||0)*(+i.vol||0),0)}
+  for(const t of YDb()){const m=M[mon(tglBayar(t))-1];if(m)m.dl+=t.items.reduce((a,i)=>a+(+i.harga||0)*(+i.vol||0),0)}
   for(const t of YT()){const m=M[mon(t.tgl)-1];if(m)m.tt+=t.items.reduce((a,i)=>a+(+i.jumlah||0),0)}
   const T=M.reduce((a,m)=>{a.n+=m.n;a.dl+=m.dl;a.tt+=m.tt;for(const k in m.s)a.s[k]+=m.s[k];return a},{n:0,dl:0,tt:0,s:sumRows([])});
   const mx=Math.max(1,...M.map(m=>m.s.jumlah));const unl=YD().filter(t=>!t.pbkId&&!t.arsip).length;
@@ -411,8 +413,7 @@ const ikutHari=it=>!NOHARI.test(it.nama||'')&&!!findM(it.nama)&&findM(it.nama).j
 function rentang(t){const k=t.tglKembali||t.tgl;return k&&k!==t.tgl?tglPanjang(t.tgl)+' s.d. '+tglPanjang(k):tglPanjang(t.tgl)}
 function tripTot(t){let a=0,b=0;for(const i of t.items){const v=(+i.harga||0)*(+i.vol||0);a+=v;if(tujuanDL(i)===S.settings.bendahara)b+=v}return[a,b]}
 const tglPendek=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return d+' '+BLN[m-1].slice(0,3)+' '+y};
-const tglBayar=t=>{const p=t.pbkId&&S.pbk.find(x=>x.id===t.pbkId);return p&&p.tgl?p.tgl:t.tgl};
-function vDl(){const list=S.dl.filter(t=>String(tglBayar(t)||'').startsWith(String(ui.th))).filter(t=>!ui.dlMon||mon(tglBayar(t))===ui.dlMon).sort((a,b)=>(b.tgl||'').localeCompare(a.tgl||''));
+function vDl(){const list=YDb().filter(t=>!ui.dlMon||mon(tglBayar(t))===ui.dlMon).sort((a,b)=>(b.tgl||'').localeCompare(a.tgl||''));
   const opts=(b,ar)=>(ar?`<option value="__arsip" selected>Sudah dibayar (data lama)</option>`:'')+`<option value="" ${!b&&!ar?'selected':''}>— belum masuk PBK —</option><option value="__new">+ Buat PBK baru</option>`+S.pbk.filter(p=>p.id===b||p.tgl.startsWith(String(ui.th))).sort((x,y)=>y.tgl.localeCompare(x.tgl)).map(p=>`<option value="${esc(p.id)}" ${p.id===b?'selected':''}>${esc(tglPendek(p.tgl))}${esc(p.label&&!/^\d+$/.test(p.label)?' ('+p.label+')':'')}</option>`).join('');
   const bdhN=esc((S.settings.bendahara||'').split(',')[0]);
   const keSel=(it,i,isP,ke)=>{const v=ke==='lain'?'lain:'+(it.lain||''):ke;const L=S.master.slice().sort(byNama);
@@ -562,7 +563,7 @@ async function xlsTt(one){let E;try{E=await loadXL()}catch(e){return toast(e.mes
 async function xlsYear(){let E;try{E=await loadXL()}catch(e){return toast(e.message)}const wb=new E.Workbook();sortPbk();
   const head=(ws,h,w)=>{ws.columns=w.map(x=>({width:x}));ws.addRow(h).eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF2FF'}};c.border=box});ws.views=[{state:'frozen',ySplit:1}]};
   let ws=wb.addWorksheet('Rekap Bulanan');head(ws,['Bulan','Jumlah PBK','Bruto','PPN','PPh 22','PPh 23','PPh 21','Bersih','Perjalanan dinas','Tarik tunai'],[12,11,16,14,13,13,13,16,16,16]);
-  for(let m=1;m<=12;m++){const bs=YP().filter(b=>mon(b.tgl)===m),s=sumRows(bs.flatMap(allRows));const dl=YD().filter(t=>mon(t.tgl)===m).reduce((a,t)=>a+t.items.reduce((x,i)=>x+(+i.harga||0)*(+i.vol||0),0),0),tt=YT().filter(t=>mon(t.tgl)===m).reduce((a,t)=>a+t.items.reduce((x,i)=>x+(+i.jumlah||0),0),0);
+  for(let m=1;m<=12;m++){const bs=YP().filter(b=>mon(b.tgl)===m),s=sumRows(bs.flatMap(allRows));const dl=YDb().filter(t=>mon(tglBayar(t))===m).reduce((a,t)=>a+t.items.reduce((x,i)=>x+(+i.harga||0)*(+i.vol||0),0),0),tt=YT().filter(t=>mon(t.tgl)===m).reduce((a,t)=>a+t.items.reduce((x,i)=>x+(+i.jumlah||0),0),0);
     ws.addRow([BLN[m-1],bs.length,s.jumlah,s.ppn,s.pph22,s.pph23,s.pph21,s.bersih,dl,tt])}
   const tr=ws.addRow(['Jumlah',{formula:'SUM(B2:B13)'},...'CDEFGHIJ'.split('').map(c=>({formula:`SUM(${c}2:${c}13)`}))]);tr.font={bold:true};
   ws.eachRow((row,i)=>{if(i>1)row.eachCell((c,j)=>{if(j>2)c.numFmt=NF})});

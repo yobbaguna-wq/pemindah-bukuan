@@ -101,6 +101,40 @@ dialog::backdrop{background:rgba(5,10,30,.45)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:92vw}
 #toast.on{opacity:1}
 @media(max-width:600px){.t{font-size:13px}}
+/* ===== lembar bergaya Excel ===== */
+table.xl{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border:1px solid #c9ced6}
+.xl th{background:#eef0f3;border:1px solid #c9ced6;padding:6px 8px;font-size:12px;font-weight:600;color:#3b4150;text-align:left;white-space:nowrap}
+.xl th.num{text-align:right}
+.xl td{border:1px solid #d9dde3;padding:0;height:34px;vertical-align:middle;background:#fff}
+.xl td.ro{padding:4px 7px}
+#pt input.f,#pt select.f{padding-left:6px;padding-right:6px}#pt select.f{padding-right:18px}
+.xl td.ac{text-align:center;padding:0 2px;width:1%;white-space:nowrap}
+.xl .no{background:#eef0f3;color:#6b7280;text-align:center;width:38px;font-size:12px;padding:0 4px}
+.xl input.f,.xl select.f{border:0;border-radius:0;min-height:33px;height:33px;padding:4px 8px;background:transparent;width:100%;font-size:13px;box-shadow:none}
+.xl select.f{-webkit-appearance:none;appearance:none;padding-right:20px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239aa1ad'/%3E%3C/svg%3E") no-repeat right 7px center;cursor:pointer;text-overflow:ellipsis}
+.xl input.f:hover,.xl select.f:hover{background-color:#fafbfc}
+.xl input.f:focus,.xl select.f:focus{outline:2px solid #1f7a45;outline-offset:-2px;background-color:#fff}
+.xl input.money,.xl input.num{text-align:right;font-variant-numeric:tabular-nums;min-width:86px}
+.xl input.num{min-width:44px}
+.xl input.man{background:#fff3c4}
+.xl input.va{color:#1d4ed8;font-weight:600}
+.xl input.norek::placeholder{color:var(--bad)}
+.xl input::placeholder{color:#8b93a3}
+.xl td.cr{position:relative}
+.xl .rs{position:absolute;left:1px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--warn);cursor:pointer;font-size:14px;padding:0 3px}
+.xl .del{min-height:30px;min-width:28px}
+.xl tr.auto td{background:#f6f7f9;color:#3b4150}
+.xl tr.auto td.no{background:#eef0f3}
+.xl tr.bdh td:not([rowspan]){background:#fff0f0}
+.xl tr.grp>td{border-top:2px solid #8f96a3}
+.xl tr.sub td{background:#fafbfc;height:30px}
+.xl td.unpbk,.xl td.unpbk select.f{background-color:#fff6d6}
+.xl tfoot td{background:#eef0f3;font-weight:700;padding:7px 8px;border:1px solid #c9ced6;border-top:2px solid #3b4150}
+.xl .addln{border:0;background:none;color:var(--co2);font-weight:600;cursor:pointer;padding:6px 8px;min-height:30px}
+.xl .addln:hover{text-decoration:underline}
+.xl tr.addrow td{height:30px;background:#fff}
+.xl tr.baru td{background:#fff6d6}
+table.xl.hd input.f{font-weight:500}
 </style>
 <header class="top"><div class="row">
   <div class="brand"><span class="logo" aria-hidden="true">PBK</span><div><h1>Generator Pemindah Bukuan</h1><p id="sub">Pemindahbukuan, perjalanan dinas &amp; tarik tunai — satu tahun anggaran</p></div></div>
@@ -304,27 +338,29 @@ function vPbk(){sortPbk();if(ui.pbkMon===0&&!ui.pbkAll&&YP().length)ui.pbkMon=mo
    <div class="chips">${L||'<p class="mute small">Belum ada PBK di bulan ini.</p>'}</div></div>
    ${b?edPbk(b):'<div class="card empty">Pilih atau buat PBK.</div>'}`}
 function moneyIn(v,attrs,cls=''){return`<input class="f money ${cls}" inputmode="numeric" value="${v?rp(v):''}" ${attrs}>`}
-function rowHtml(r,i){const m=r.man||{},t=tax(r),a=autoTax(r,m.ppn),M=findM(r.nama);a.ppn=autoTax(r).ppn;const rek=rekOf(r);
-  const tc=k=>`<div style="display:flex;gap:2px">${moneyIn(t[k],`data-r="${i}" data-k="${k}"`,m[k]!=null?'man':'')}${m[k]!=null?`<button class="del" title="Kembali ke rumus (${rp(a[k])})" data-reset="${i}" data-k="${k}" style="color:var(--warn);font-size:15px;min-width:20px;padding:0">↺</button>`:''}</div>`;
-  return`<tr data-row="${i}"><td class="num mute">${i+1}</td>
-   <td style="min-width:200px">${selNama(r.nama,`data-r="${i}" data-k="nama"`,'pbk')}${isBadan(r.nama)||r.va?`<input class="f" style="margin-top:4px;min-height:30px;font-size:13px" placeholder="No. VA (bila ada)" value="${esc(r.va)}" data-r="${i}" data-k="va">`:''}<div class="rek">${rek?(r.va?'Ditransfer ke VA':'Rek '+esc(rek)):'<span style="color:var(--bad)">rekening belum ada</span>'}</div></td>
-   <td style="min-width:140px"><select class="f" data-r="${i}" data-k="kat">${KAT.map(([v,l])=>`<option value="${v}" ${(r.kat||'')===v?'selected':''}>${l}</option>`).join('')}</select>${r.kat==='P'?`<div style="margin-top:4px">${moneyIn(r.sewa,`data-r="${i}" data-k="sewa" placeholder="Nominal sewa"`)}</div>`:''}<input class="f" style="margin-top:4px;min-height:30px;font-size:13px" placeholder="Keterangan" value="${esc(r.ket)}" data-r="${i}" data-k="ket"></td>
+function rowHtml(r,i,hasP){const m=r.man||{},t=tax(r),a=autoTax(r,m.ppn);a.ppn=autoTax(r).ppn;const rek=findM(r.nama)?.rek||'';
+  const tc=k=>`<td class="cr">${moneyIn(t[k],`data-r="${i}" data-k="${k}"`,m[k]!=null?'man':'')}${m[k]!=null?`<button class="rs" title="Kembali ke rumus (${rp(a[k])})" data-reset="${i}" data-k="${k}">↺</button>`:''}</td>`;
+  return`<tr data-row="${i}"><td class="no">${i+1}</td>
+   <td style="min-width:190px">${selNama(r.nama,`data-r="${i}" data-k="nama"`,'pbk')}</td>
+   <td style="min-width:112px"><input class="f ${r.va?'va':''} ${!rek&&!r.va?'norek':''}" value="${esc(r.va)}" placeholder="${esc(rek||(r.nama?'rekening belum ada':''))}" title="Rekening diambil dari Data Penerima. Ketik nomor di sini hanya bila ditransfer ke Virtual Account (VA)." data-r="${i}" data-k="va"></td>
+   <td style="min-width:112px"><select class="f" data-r="${i}" data-k="kat">${KAT.map(([v,l])=>`<option value="${v}" ${(r.kat||'')===v?'selected':''}>${l}</option>`).join('')}</select></td>
+   <td style="min-width:110px"><input class="f" value="${esc(r.ket)}" data-r="${i}" data-k="ket"></td>
+   ${hasP?`<td>${r.kat==='P'?moneyIn(r.sewa,`data-r="${i}" data-k="sewa"`):''}</td>`:''}
    <td>${moneyIn(r.jumlah,`data-r="${i}" data-k="jumlah"`)}</td>
-   <td>${tc('ppn')}</td><td>${tc('pph22')}</td><td>${tc('pph23')}</td>
+   ${tc('ppn')}${tc('pph22')}${tc('pph23')}
    <td>${moneyIn(r.pph21,`data-r="${i}" data-k="pph21"`)}</td>
-   <td class="num" data-c="pot">${rp(t.pot)}</td><td class="num" data-c="bersih"><b>${rp(t.bersih)}</b></td>
-   <td><button class="del" title="Hapus baris" data-delrow="${i}">×</button></td></tr>`}
-function edPbk(b){const auto=dlRows(b.id),rows=allRows(b),s=sumRows(rows),n=nRek(rows);
+   <td class="ro num" data-c="pot">${rp(t.pot)}</td><td class="ro num" data-c="bersih"><b>${rp(t.bersih)}</b></td>
+   <td class="ac"><button class="del" title="Hapus baris" data-delrow="${i}">×</button></td></tr>`}
+function edPbk(b){const auto=dlRows(b.id),rows=allRows(b),s=sumRows(rows),n=nRek(rows),hasP=b.rows.some(r=>r.kat==='P'),lead=hasP?6:5;
   return`<div class="card"><div class="sec"><h2>PBK ${esc(tglPanjang(b.tgl))}</h2><div class="btns"><button class="btn pri" id="pXls">Generate PBK (PDF)</button><button class="btn" id="pCopy">Salin baris dari PBK lain</button><button class="btn bad" id="pDel">Hapus PBK</button></div></div>
-  <div class="grid g2" style="margin-bottom:12px"><div><label class="l">Tanggal PBK</label>${dateIn(b.tgl,'data-h="tgl"')}</div>
-   <div><label class="l">Label (mis. 12 pagi)</label><input class="f" value="${esc(b.label)}" data-h="label"></div>
-   <div><label class="l">Nomor surat kuasa</label><input class="f" value="${esc(b.nomor||nomorDef(b))}" data-h="nomor"></div>
-   <div><label class="l">Catatan</label><input class="f" value="${esc(b.catatan)}" data-h="catatan"></div></div>
-  <div class="scroll"><table class="t" id="pt"><thead><tr><th>No</th><th>Nama / No. VA</th><th>Jenis / Ket.</th><th class="num">Jumlah</th><th class="num">PPN</th><th class="num">PPh 22</th><th class="num">PPh 23</th><th class="num">PPh 21</th><th class="num">Potongan</th><th class="num">Bersih</th><th></th></tr></thead>
-  <tbody>${b.rows.map(rowHtml).join('')}
-  ${auto.map((r,j)=>{const t=tax(r);return`<tr class="auto"><td class="num mute">${b.rows.length+j+1}</td><td>${esc(r.nama)}<div class="rek">${rekOf(r)?'Rek '+esc(rekOf(r)):'<span style="color:var(--bad)">rekening belum ada</span>'}</div></td><td><span class="tag">otomatis dari perjalanan dinas</span> <span class="mute small">${r.n} pos</span></td><td class="num">${rp(r.jumlah)}</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><b>${rp(t.bersih)}</b></td><td><button class="btn sm" data-godl="1">Lihat</button></td></tr>`}).join('')}</tbody>
-  <tfoot><tr><td colspan="3">Jumlah dipindahkan</td><td class="num" data-s="jumlah">${rp(s.jumlah)}</td><td class="num" data-s="ppn">${rp(s.ppn)}</td><td class="num" data-s="pph22">${rp(s.pph22)}</td><td class="num" data-s="pph23">${rp(s.pph23)}</td><td class="num" data-s="pph21">${rp(s.pph21)}</td><td class="num" data-s="pot">${rp(s.pot)}</td><td class="num" data-s="bersih">${rp(s.bersih)}</td><td></td></tr></tfoot></table></div>
-  <div class="btns" style="margin-top:10px"><button class="btn" id="pAdd">+ Tambah baris</button><span class="mute small">Kolom pajak berwarna kuning = diisi manual (mis. cleaning service). Klik ↺ untuk kembali ke rumus.</span></div>
+  <div class="scroll" style="margin-bottom:12px"><table class="xl hd"><thead><tr><th style="width:150px">Tanggal PBK</th><th>Label (mis. 12 pagi)</th><th>Nomor surat kuasa</th><th>Catatan</th></tr></thead>
+   <tbody><tr><td>${dateIn(b.tgl,'data-h="tgl"')}</td><td><input class="f" value="${esc(b.label)}" data-h="label"></td><td><input class="f" value="${esc(b.nomor||nomorDef(b))}" data-h="nomor"></td><td><input class="f" value="${esc(b.catatan)}" data-h="catatan"></td></tr></tbody></table></div>
+  <div class="scroll"><table class="xl" id="pt"><thead><tr><th class="no">No</th><th>Nama penerima</th><th>No. rekening / VA</th><th>Jenis pajak</th><th>Keterangan</th>${hasP?'<th class="num">Nilai sewa (P)</th>':''}<th class="num">Jumlah</th><th class="num">PPN</th><th class="num">PPh 22</th><th class="num">PPh 23</th><th class="num">PPh 21</th><th class="num">Potongan</th><th class="num">Bersih</th><th></th></tr></thead>
+  <tbody>${b.rows.map((r,i)=>rowHtml(r,i,hasP)).join('')}
+  ${auto.map((r,j)=>{const t=tax(r);return`<tr class="auto"><td class="no">${b.rows.length+j+1}</td><td class="ro">${esc(r.nama)}</td><td class="ro">${rekOf(r)?esc(rekOf(r)):'<span style="color:var(--bad)">rekening belum ada</span>'}</td><td class="ro" colspan="2" style="white-space:nowrap"><span class="tag">otomatis dari perjalanan dinas</span> <span class="mute small">${r.n} pos</span></td>${hasP?'<td class="ro"></td>':''}<td class="ro num">${rp(r.jumlah)}</td><td class="ro num">0</td><td class="ro num">0</td><td class="ro num">0</td><td class="ro num">0</td><td class="ro num">0</td><td class="ro num"><b>${rp(t.bersih)}</b></td><td class="ac"><button class="btn sm" data-godl="1">Lihat</button></td></tr>`}).join('')}
+  <tr class="addrow"><td class="no">+</td><td colspan="${lead+8}"><button class="addln" id="pAdd">+ Tambah baris</button></td></tr></tbody>
+  <tfoot><tr><td colspan="${lead}">Jumlah dipindahkan</td><td class="num" data-s="jumlah">${rp(s.jumlah)}</td><td class="num" data-s="ppn">${rp(s.ppn)}</td><td class="num" data-s="pph22">${rp(s.pph22)}</td><td class="num" data-s="pph23">${rp(s.pph23)}</td><td class="num" data-s="pph21">${rp(s.pph21)}</td><td class="num" data-s="pot">${rp(s.pot)}</td><td class="num" data-s="bersih">${rp(s.bersih)}</td><td></td></tr></tfoot></table></div>
+  <p class="mute small" style="margin:8px 0 0">Ketik langsung di sel seperti Excel; tekan <b>Enter</b> untuk turun ke baris berikutnya. Potongan dan Bersih dihitung otomatis. Sel pajak kuning = diisi manual (mis. cleaning service); klik ↺ untuk kembali ke rumus. Kolom rekening otomatis dari Data Penerima, isi hanya bila ke VA.</p>
   <div class="zone" style="margin-top:14px" id="pSum">Surat kuasa: <b>${n} rekening</b> dengan nominal <b>Rp ${rp(s.jumlah)}</b><br><span class="small">(${esc(terbilang(s.jumlah))} Rupiah)</span></div>
   <details style="margin-top:12px" class="small mute"><summary>Rumus pajak yang dipakai (sama dengan Excel Anda)</summary><p>PPN = Jumlah × 11/111 bila penerima CV/PT dan jumlah &gt; Rp2.000.000 (kecuali M atau T). PPh 22 = DPP × 1,5% untuk Barang (B) bila jumlah &gt; Rp2.220.000. PPh 23 = DPP × 2% untuk Jasa (J); Mamin (M) = jumlah × 2%; Pribadi/Sewa (P) dihitung dari nominal sewa. DPP = PPN × 100/11. PPh 21 diisi manual. Jasa ≤ Rp2 juta menghasilkan PPh 23 = 0 menurut rumus — isi manual bila perlu.</p></details></div>`}
 after.pbk=()=>{
@@ -374,48 +410,62 @@ const NOHARI=/^(BBM|PENGINAPAN|E-?TOLL?)$/i;
 const ikutHari=it=>!NOHARI.test(it.nama||'')&&!!findM(it.nama)&&findM(it.nama).jenis!=='rekanan';
 function rentang(t){const k=t.tglKembali||t.tgl;return k&&k!==t.tgl?tglPanjang(t.tgl)+' s.d. '+tglPanjang(k):tglPanjang(t.tgl)}
 function tripTot(t){let a=0,b=0;for(const i of t.items){const v=(+i.harga||0)*(+i.vol||0);a+=v;if(tujuanDL(i)===S.settings.bendahara)b+=v}return[a,b]}
+const tglPendek=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return d+' '+BLN[m-1].slice(0,3)+' '+y};
 function vDl(){const list=YD().filter(t=>!ui.dlMon||mon(t.tgl)===ui.dlMon).sort((a,b)=>(b.tgl||'').localeCompare(a.tgl||''));
-  const opts=(b,ar)=>(ar?`<option value="__arsip" selected>Sudah dibayar (data lama Excel)</option>`:'')+`<option value="" ${!b&&!ar?'selected':''}>— belum dimasukkan ke PBK —</option><option value="__new">+ Buat PBK baru (tanggal hari ini)</option>`+S.pbk.filter(p=>p.id===b||p.tgl.startsWith(String(ui.th))).sort((x,y)=>y.tgl.localeCompare(x.tgl)).map(p=>`<option value="${esc(p.id)}" ${p.id===b?'selected':''}>PBK ${esc(tglPanjang(p.tgl))} ${esc(p.label&&!/^\d+$/.test(p.label)?'('+p.label+')':'')}</option>`).join('');
-  const cards=list.map(t=>{const[tot,bd]=tripTot(t);
-    return`<div class="card trip" data-trip="${esc(t.id)}"><div class="sec" style="margin-bottom:10px"><h3 style="font-size:17px">${esc(t.tujuan||'Perjalanan dinas')} · ${esc(rentang(t))}</h3><div class="btns"><button class="btn sm pri" data-add="1">+ Tambah uraian</button><button class="btn sm bad" data-deltrip="1">Hapus</button></div></div><div class="grid g2" style="margin-bottom:10px">
-     <div><label class="l">Tanggal berangkat</label>${dateIn(t.tgl,'data-tk="tgl"')}</div>
-     <div><label class="l">Tanggal kembali <span class="mute">(${hari(t)} hari)</span></label>${dateIn(t.tglKembali||t.tgl,'data-tk="tglKembali"')}</div>
-     <div><label class="l">Tujuan</label><input class="f" value="${esc(t.tujuan)}" data-tk="tujuan" placeholder="Surabaya"></div>
-     <div><label class="l">Masukkan ke PBK tanggal</label><select class="f" data-tk="pbkId">${opts(t.pbkId,t.arsip)}</select><div class="rek">${t.pbkId?'Nominal ikut ditransfer di PBK ini':t.arsip?'Data lama: nominalnya sudah tercatat di PBK bulan itu':'Pilih PBK agar nominal ikut ditransfer'}</div></div></div>
-    <div class="scroll"><table class="t"><thead><tr><th>Nama / uraian</th><th class="num">Tarif</th><th class="num">Vol (hari)</th><th class="num">Jumlah</th><th>Masuk ke rekening</th><th></th></tr></thead><tbody>
-    ${t.items.map((it,i)=>{const m=findM(it.nama),isP=m&&m.jenis!=='rekanan',ke=isP?it.ke:(it.ke==='lain'?'lain':'bdh');
-      return`<tr class="${ke!=='ybs'?'bdh':''}"><td style="min-width:200px">${it.bebas?`<input class="f" placeholder="Tulis uraian, mis. Tiket bus, Konsumsi" value="${esc(it.nama)}" data-i="${i}" data-k="bebas">`:selNama(it.nama,`data-i="${i}" data-k="nama"`,'dl')}</td>
-       <td>${moneyIn(it.harga,`data-i="${i}" data-k="harga"`)}</td><td><input class="f" style="width:60px;text-align:right" inputmode="numeric" value="${esc(it.vol)}" data-i="${i}" data-k="vol"></td>
-       <td class="num" data-amt="${i}">${rp((+it.harga||0)*(+it.vol||0))}</td>
-       <td style="min-width:200px"><select class="f" data-i="${i}" data-k="ke"><option value="ybs" ${ke==='ybs'?'selected':''} ${isP?'':'disabled'}>Yang bersangkutan</option><option value="bdh" ${ke==='bdh'?'selected':''}>Bendahara (${esc((S.settings.bendahara||'').split(',')[0])})</option><option value="lain" ${ke==='lain'?'selected':''}>Rekening lain…</option></select>
-       ${ke==='lain'?`<div style="margin-top:4px">${selNama(it.lain,`data-i="${i}" data-k="lain"`,'pbk')}</div>`:''}</td>
-       <td><button class="del" data-di="${i}" title="Hapus">×</button></td></tr>`}).join('')}</tbody>
-    <tfoot><tr><td colspan="3">Total · ke bendahara Rp <span data-tb>${rp(bd)}</span></td><td class="num" data-tt>${rp(tot)}</td><td colspan="2"></td></tr></tfoot></table></div>
-    </div>`}).join('');
-  const un=YD().filter(t=>!t.pbkId&&!t.arsip).length;
+  const opts=(b,ar)=>(ar?`<option value="__arsip" selected>Sudah dibayar (data lama)</option>`:'')+`<option value="" ${!b&&!ar?'selected':''}>— belum masuk PBK —</option><option value="__new">+ Buat PBK baru</option>`+S.pbk.filter(p=>p.id===b||p.tgl.startsWith(String(ui.th))).sort((x,y)=>y.tgl.localeCompare(x.tgl)).map(p=>`<option value="${esc(p.id)}" ${p.id===b?'selected':''}>${esc(tglPendek(p.tgl))}${esc(p.label&&!/^\d+$/.test(p.label)?' ('+p.label+')':'')}</option>`).join('');
+  const bdhN=esc((S.settings.bendahara||'').split(',')[0]);
+  const keSel=(it,i,isP,ke)=>{const v=ke==='lain'?'lain:'+(it.lain||''):ke;const L=S.master.slice().sort(byNama);
+    let o=`<option value="ybs" ${v==='ybs'?'selected':''} ${isP?'':'disabled'}>Yang bersangkutan</option><option value="bdh" ${v==='bdh'?'selected':''}>Bendahara (${bdhN})</option>`;
+    if(ke==='lain'&&(!it.lain||!findM(it.lain)))o+=`<option value="${esc(v)}" selected>${it.lain?esc(it.lain):'Rekening lain — pilih nama'}</option>`;
+    o+=`<optgroup label="Rekening lain">${L.map(m=>`<option value="lain:${esc(m.nama)}" ${ke==='lain'&&findM(it.lain)===m?'selected':''}>${esc(m.nama)}</option>`).join('')}</optgroup>`;
+    return`<select class="f" data-i="${i}" data-k="ke">${o}</select>`};
+  const body=list.map((t,ti)=>{const[tot,bd]=tripTot(t),n=t.items.length,span=n+1,id=esc(t.id),un=!t.pbkId&&!t.arsip;
+    const head=`<td class="no" rowspan="${span}">${ti+1}</td>
+      <td rowspan="${span}" style="min-width:98px">${dateIn(t.tgl,'data-tk="tgl"')}</td>
+      <td rowspan="${span}" style="min-width:98px">${dateIn(t.tglKembali||t.tgl,'data-tk="tglKembali"')}</td>
+      <td rowspan="${span}" class="ro num">${hari(t)}</td>
+      <td rowspan="${span}" style="min-width:110px"><input class="f" value="${esc(t.tujuan)}" data-tk="tujuan" placeholder="Surabaya"></td>
+      <td rowspan="${span}" style="min-width:122px" class="${un?'unpbk':''}" title="${un?'Pilih PBK agar nominal ikut ditransfer':'Nominal ikut ditransfer di PBK ini'}"><select class="f" data-tk="pbkId">${opts(t.pbkId,t.arsip)}</select></td>`;
+    const rows=t.items.map((it,i)=>{const m=findM(it.nama),isP=m&&m.jenis!=='rekanan',ke=isP?it.ke:(it.ke==='lain'?'lain':'bdh');
+      return`<tr data-trip="${id}" data-it="${i}" class="${ke!=='ybs'?'bdh':''} ${i===0?'grp':''}">${i===0?head:''}
+       <td style="min-width:200px">${it.bebas?`<input class="f" placeholder="Tulis uraian, mis. Tiket bus" value="${esc(it.nama)}" data-i="${i}" data-k="bebas">`:selNama(it.nama,`data-i="${i}" data-k="nama"`,'dl')}</td>
+       <td>${moneyIn(it.harga,`data-i="${i}" data-k="harga"`)}</td>
+       <td style="width:56px"><input class="f num" inputmode="numeric" value="${esc(it.vol)}" data-i="${i}" data-k="vol"></td>
+       <td class="ro num" data-amt="${id}-${i}">${rp((+it.harga||0)*(+it.vol||0))}</td>
+       <td style="min-width:200px">${keSel(it,i,isP,ke)}</td>
+       <td class="ac"><button class="del" data-di="${i}" title="Hapus baris ini">×</button></td></tr>`}).join('');
+    return rows+`<tr data-trip="${id}" class="sub ${n?'':'grp'}">${n?'':head}<td><button class="addln" data-add="1">+ Tambah uraian</button></td><td colspan="2" class="ro small" style="white-space:nowrap" title="Bagian yang masuk ke rekening bendahara">Ke bendahara: <b data-tb="${id}">${rp(bd)}</b></td><td class="ro num" data-tt="${id}"><b>${rp(tot)}</b></td><td class="ro"></td><td class="ac"><button class="btn sm bad" data-deltrip="1" title="Hapus seluruh perjalanan dinas ini">Hapus</button></td></tr>`}).join('');
+  const un=YD().filter(t=>!t.pbkId&&!t.arsip).length,gt=list.reduce((a,t)=>a+tripTot(t)[0],0);
   return`<div class="sec"><h2>Perjalanan dinas</h2><div class="btns"><select class="f" id="dMon" style="width:auto"><option value="0">Semua bulan</option>${BLN.map((n,i)=>`<option value="${i+1}" ${ui.dlMon===i+1?'selected':''}>${n}</option>`).join('')}</select><button class="btn pri" id="dNew">+ Perjalanan dinas</button></div></div>
-  ${noMaster()}<p class="note" style="margin:0 0 14px">Setiap baris punya pilihan <b>Masuk ke rekening</b>: yang bersangkutan, bendahara, atau rekening lain. Baris berwarna merah muda masuk ke rekening penampung (bukan yang bersangkutan). Setelah memilih <b>Masukkan ke PBK tanggal</b>, jumlahnya otomatis dijumlahkan per rekening ke tabel PBK tanggal tersebut.${un?` <b>${un} perjalanan belum masuk PBK.</b>`:''}</p>
-  ${cards||'<div class="card empty">Belum ada perjalanan dinas'+(ui.dlMon?' di bulan ini':'')+'.</div>'}`}
+  ${noMaster()}<p class="note" style="margin:0 0 12px">Satu perjalanan = satu blok baris. Pilih kolom <b>Masuk PBK</b> agar nominal otomatis dijumlahkan per rekening ke tabel PBK. Baris merah muda = ditransfer ke rekening bendahara/rekening lain, bukan ke yang bersangkutan.${un?` <b>${un} perjalanan belum masuk PBK</b> (sel kuning).`:''}</p>
+  ${list.length?`<div class="scroll"><table class="xl" id="dt"><thead><tr><th class="no">No</th><th>Berangkat</th><th>Kembali</th><th class="num">Hari</th><th>Tujuan</th><th>Masuk PBK</th><th>Nama / uraian</th><th class="num">Tarif</th><th class="num">Vol</th><th class="num">Jumlah</th><th>Masuk ke rekening</th><th></th></tr></thead>
+  <tbody>${body}</tbody><tfoot><tr><td colspan="9">Jumlah ${list.length} perjalanan dinas${ui.dlMon?' bulan '+BLN[ui.dlMon-1]:''}</td><td class="num">${rp(gt)}</td><td colspan="2"></td></tr></tfoot></table></div>`:'<div class="card empty">Belum ada perjalanan dinas'+(ui.dlMon?' di bulan ini':'')+'.</div>'}`}
 after.dl=()=>{$('#dMon').onchange=e=>{ui.dlMon=+e.target.value;render()};
-  $('#dNew').onclick=()=>{const t={id:uid(),tgl:newTgl(),tujuan:'',pbkId:'',tglKembali:'',items:[{nama:'',harga:300000,vol:1,ke:S.settings.dlDefault||'ybs',lain:''}]};S.dl.push(t);ui.dlMon=0;mark('dl_'+t.id);render()};
-  document.querySelectorAll('[data-trip]').forEach(card=>{const t=S.dl.find(x=>x.id===card.dataset.trip),K='dl_'+t.id;
-    card.querySelectorAll('[data-tk]').forEach(e=>e.onchange=()=>{if(e.dataset.tk==='pbkId'&&e.value==='__new'){const b={id:uid(),tgl:t.tgl||newTgl(),label:'',nomor:'',rows:[],catatan:''};S.pbk.push(b);mark('pbk_'+b.id);t.pbkId=b.id;mark(K);render();toast('PBK '+tglPanjang(b.tgl)+' dibuat dan perjalanan ini sudah dimasukkan.');return}if(e.dataset.tk==='pbkId'&&e.value==='__arsip'){t.arsip=1;t.pbkId='';mark(K);render();return}if(e.dataset.tk==='pbkId')t.arsip=0;const v=dval(e);if(v===null)return;t[e.dataset.tk]=v;if(e.dataset.tk==='tgl'||e.dataset.tk==='tglKembali'){if(t.tglKembali&&t.tglKembali<t.tgl)t.tglKembali=t.tgl;const h=hari(t);for(const it of t.items)if(ikutHari(it))it.vol=h;mark(K);render();return}mark(K);if(e.dataset.tk==='pbkId')toast(e.value?'Masuk ke PBK — cek di tab Pemindahbukuan.':'Dilepas dari PBK.')});
-    card.addEventListener('input',e=>{const el=e.target,i=el.dataset.i,k=el.dataset.k;if(i==null)return;const it=t.items[i];
-      if(k==='harga'||k==='vol'){it[k]=parseN(el.value);card.querySelector(`[data-amt="${i}"]`).textContent=rp((+it.harga||0)*(+it.vol||0));const[a,bb]=tripTot(t);card.querySelector('[data-tt]').textContent=rp(a);card.querySelector('[data-tb]').textContent=rp(bb);mark(K)}
-      else if(k==='bebas'){it.nama=el.value;mark(K)}});
-    card.addEventListener('change',e=>{const el=e.target,i=el.dataset.i,k=el.dataset.k;if(i==null)return;const it=t.items[i];
-      if(k==='nama'){if(el.value==='__lain'){it.bebas=1;it.nama='';it.vol=1;it.ke=it.ke==='lain'?'lain':'bdh';mark(K);render();return}{it.bebas=0;const m=findM(el.value);it.nama=el.value;if(!m||m.jenis==='rekanan')it.ke=it.ke==='lain'?'lain':'bdh';else if(!it._set)it.ke=S.settings.dlDefault||'ybs';if(ikutHari(it)){it.vol=hari(t);if(!+it.harga)it.harga=300000}else it.vol=1}mark(K);render()}
-      else if(k==='ke'){it.ke=el.value;it._set=1;mark(K);render()}
-      else if(k==='lain'){it.lain=el.value;mark(K);render()}
-      else if(el.classList.contains('money'))el.value=parseN(el.value)?rp(parseN(el.value)):''});
-    card.addEventListener('focusin',e=>{const el=e.target;if(el.classList.contains('money')){const v=parseN(el.value);el.value=v?String(v):''}});
-    card.addEventListener('focusout',e=>{const el=e.target;if(el.classList.contains('money')){const v=parseN(el.value);el.value=v?rp(v):''}});
-    card.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-di]');
-      if(a){const v=a.dataset.add;t.items.push({nama:'',harga:0,vol:hari(t),ke:S.settings.dlDefault||'ybs',lain:''});mark(K);render();const rows=card.isConnected?null:document.querySelector(`[data-trip="${t.id}"]`);const last=rows&&[...rows.querySelectorAll('tbody tr')].pop();last&&last.querySelector('input,select')?.focus()}
-      if(d){t.items.splice(+d.dataset.di,1);mark(K);render()}
-      if(e.target.closest('[data-deltrip]'))ask('Hapus perjalanan dinas ini?','Hapus',()=>{S.dl=S.dl.filter(x=>x!==t);markGone(K);render()});})})};
-
-
+  $('#dNew').onclick=()=>{const t={id:uid(),tgl:newTgl(),tujuan:'',pbkId:'',tglKembali:'',items:[{nama:'',harga:300000,vol:1,ke:S.settings.dlDefault||'ybs',lain:''}]};S.dl.push(t);ui.dlMon=0;mark('dl_'+t.id);render();const f=document.querySelector(`tr[data-trip="${CSS.escape(t.id)}"] [data-tk="tujuan"]`);f&&f.focus()};
+  const tbl=$('#dt');if(!tbl)return;
+  const ctx=el=>{const tr=el.closest('[data-trip]');if(!tr)return null;const t=S.dl.find(x=>x.id===tr.dataset.trip);return t?{t,K:'dl_'+t.id}:null};
+  tbl.querySelectorAll('[data-tk]').forEach(e=>e.onchange=()=>{const c=ctx(e);if(!c)return;const{t,K}=c;
+    if(e.dataset.tk==='pbkId'&&e.value==='__new'){const b={id:uid(),tgl:t.tgl||newTgl(),label:'',nomor:'',rows:[],catatan:''};S.pbk.push(b);mark('pbk_'+b.id);t.pbkId=b.id;t.arsip=0;mark(K);render();toast('PBK '+tglPanjang(b.tgl)+' dibuat dan perjalanan ini sudah dimasukkan.');return}
+    if(e.dataset.tk==='pbkId'&&e.value==='__arsip'){t.arsip=1;t.pbkId='';mark(K);render();return}
+    if(e.dataset.tk==='pbkId')t.arsip=0;const v=dval(e);if(v===null)return;t[e.dataset.tk]=v;
+    if(e.dataset.tk==='tgl'||e.dataset.tk==='tglKembali'){if(t.tglKembali&&t.tglKembali<t.tgl)t.tglKembali=t.tgl;const h=hari(t);for(const it of t.items)if(ikutHari(it))it.vol=h;mark(K);render();return}
+    mark(K);if(e.dataset.tk==='pbkId'){render();toast(e.value?'Masuk ke PBK — cek di tab Pemindahbukuan.':'Dilepas dari PBK.')}});
+  tbl.addEventListener('input',e=>{const el=e.target,i=el.dataset.i,k=el.dataset.k;if(i==null)return;const c=ctx(el);if(!c)return;const{t,K}=c,it=t.items[i],q=CSS.escape(t.id);
+    if(k==='harga'||k==='vol'){it[k]=parseN(el.value);const am=tbl.querySelector(`[data-amt="${q}-${i}"]`);if(am)am.textContent=rp((+it.harga||0)*(+it.vol||0));const[a,bb]=tripTot(t);tbl.querySelector(`[data-tt="${q}"]`).innerHTML='<b>'+rp(a)+'</b>';tbl.querySelector(`[data-tb="${q}"]`).textContent=rp(bb);mark(K)}
+    else if(k==='bebas'){it.nama=el.value;mark(K)}});
+  tbl.addEventListener('change',e=>{const el=e.target,i=el.dataset.i,k=el.dataset.k;if(i==null)return;const c=ctx(el);if(!c)return;const{t,K}=c,it=t.items[i];
+    if(k==='nama'){if(el.value==='__lain'){it.bebas=1;it.nama='';it.vol=1;it.ke=it.ke==='lain'?'lain':'bdh';mark(K);render();return}{it.bebas=0;const m=findM(el.value);it.nama=el.value;if(!m||m.jenis==='rekanan')it.ke=it.ke==='lain'?'lain':'bdh';else if(!it._set)it.ke=S.settings.dlDefault||'ybs';if(ikutHari(it)){it.vol=hari(t);if(!+it.harga)it.harga=300000}else it.vol=1}mark(K);render()}
+    else if(k==='ke'){const v=el.value;if(v.startsWith('lain:')){it.ke='lain';it.lain=v.slice(5)}else it.ke=v;it._set=1;mark(K);render()}
+    else if(el.classList.contains('money'))el.value=parseN(el.value)?rp(parseN(el.value)):''});
+  tbl.addEventListener('focusin',e=>{const el=e.target;if(el.classList.contains('money')){const v=parseN(el.value);el.value=v?String(v):''}});
+  tbl.addEventListener('focusout',e=>{const el=e.target;if(el.classList.contains('money')){const v=parseN(el.value);el.value=v?rp(v):''}});
+  tbl.addEventListener('click',e=>{const c=ctx(e.target);if(!c)return;const{t,K}=c,a=e.target.closest('[data-add]'),d=e.target.closest('[data-di]');
+    if(a){t.items.push({nama:'',harga:0,vol:hari(t),ke:S.settings.dlDefault||'ybs',lain:''});mark(K);render();const L=document.querySelectorAll(`tr[data-trip="${CSS.escape(t.id)}"][data-it]`);const last=L[L.length-1];last&&last.querySelector('[data-k="nama"],[data-k="bebas"]')?.focus()}
+    if(d){t.items.splice(+d.dataset.di,1);mark(K);render()}
+    if(e.target.closest('[data-deltrip]'))ask('Hapus perjalanan dinas ini beserta semua uraiannya?','Hapus',()=>{S.dl=S.dl.filter(x=>x!==t);markGone(K);render()})})};
+/* Enter = turun ke sel yang sama di baris berikutnya (seperti Excel) */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey)return;const el=e.target;if(el.tagName!=='INPUT'||!el.dataset.k)return;const tbl=el.closest('table.xl');if(!tbl)return;
+  const L=[...tbl.querySelectorAll(`input[data-k="${el.dataset.k}"]`)];const nx=L[L.indexOf(el)+1];e.preventDefault();if(nx){nx.focus();nx.select&&nx.select()}else el.blur()});
 /* ---- Tarik tunai ---- */
 function vTt(){const list=YT().sort((a,b)=>b.tgl.localeCompare(a.tgl));if(!list.find(t=>t.id===ui.ttSel))ui.ttSel=list[0]?.id||null;const t=S.tt.find(x=>x.id===ui.ttSel);
   const tot=x=>x.items.reduce((a,i)=>a+(+i.jumlah||0),0),yr=YT().reduce((a,x)=>a+tot(x),0);
